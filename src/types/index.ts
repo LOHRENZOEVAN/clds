@@ -17,8 +17,8 @@ export interface Publication {
   title: string;
   authors: string[];
   year: number;
-  type: 'Research Paper' | 'Grammar Sketch' | 'Dictionary' | 'Report' | 'Policy Brief' | 'Documentation Guide';
-  abstract: string;
+  type: 'Research Paper' | 'Grammar Sketch' | 'Dictionary' | 'Report' | 'Policy Brief' | 'Documentation Guide' | 'Resource';
+  abstract?: string;
   downloadUrl?: string;
   fileSize?: string;
   fileFormat?: string;

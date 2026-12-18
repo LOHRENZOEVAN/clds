@@ -282,6 +282,7 @@ export const INITIAL_TEAM: TeamMember[] = [
     name: 'Nelson Tschonghongei',
     role: 'Field Worker',
     bio: 'Linguistic field researcher engaged in on-the-ground documentation expeditions, acoustic tone recordings, and community language revitalization activities.',
+    avatarUrl: '/images/kwa.jpeg',
     email: 'tschonghongei@clds-cameroon.org',
   },
 ];

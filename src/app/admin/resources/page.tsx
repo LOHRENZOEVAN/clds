@@ -77,7 +77,7 @@ export default function AdminResourcesPage() {
     setFormAuthors(res.authors.join(', '));
     setFormYear(res.year);
     setFormType(res.type);
-    setFormAbstract(res.abstract);
+    setFormAbstract(res.abstract || '');
     setFormLanguage(res.languageCovered || '');
     setFormDownloadUrl(res.downloadUrl || '');
     setFormExternalUrl(res.externalUrl || '');
@@ -369,6 +369,7 @@ export default function AdminResourcesPage() {
                         <option>Report</option>
                         <option>Policy Brief</option>
                         <option>Documentation Guide</option>
+                        <option>Resource</option>
                       </select>
                     </div>
                   </div>
@@ -497,4 +498,3 @@ export default function AdminResourcesPage() {
     </AdminLayout>
   );
 }
-

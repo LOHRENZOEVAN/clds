@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { Publication } from '@/types';
 import { getPublications } from '@/lib/data-service';
 import { INITIAL_PUBLICATIONS } from '@/lib/mock-data';
+import { SILCAM_ARCHIVE_PUBLICATIONS } from '@/lib/silcam-resources';
 import {
   FileText,
   Download,
@@ -20,8 +21,16 @@ import {
   FileDown
 } from 'lucide-react';
 
+function mergePublications(publications: Publication[]): Publication[] {
+  const byId = new Map<string, Publication>();
+  for (const publication of [...SILCAM_ARCHIVE_PUBLICATIONS, ...publications]) {
+    byId.set(publication.id, publication);
+  }
+  return [...byId.values()].sort((a, b) => b.year - a.year);
+}
+
 export default function ResourcesPage() {
-  const [publications, setPublications] = useState<Publication[]>(INITIAL_PUBLICATIONS);
+  const [publications, setPublications] = useState<Publication[]>(() => mergePublications(INITIAL_PUBLICATIONS));
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedType, setSelectedType] = useState<string>('All');
   const [loading, setLoading] = useState(false);
@@ -31,7 +40,7 @@ export default function ResourcesPage() {
       try {
         const data = await getPublications();
         if (data && data.length > 0) {
-          setPublications(data);
+          setPublications(mergePublications(data));
         }
       } catch (err) {
         console.warn('Error loading publications:', err);
@@ -40,12 +49,12 @@ export default function ResourcesPage() {
     load();
   }, []);
 
-  const types = ['All', 'Research Paper', 'Grammar Sketch', 'Dictionary', 'Report', 'Policy Brief', 'Documentation Guide'];
+  const types = ['All', 'Research Paper', 'Grammar Sketch', 'Dictionary', 'Report', 'Policy Brief', 'Documentation Guide', 'Resource'];
 
   const filtered = publications.filter(pub => {
     const matchesSearch =
       pub.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      pub.abstract.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      pub.abstract?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       pub.authors.some(a => a.toLowerCase().includes(searchTerm.toLowerCase())) ||
       (pub.languageCovered && pub.languageCovered.toLowerCase().includes(searchTerm.toLowerCase())) ||
       (pub.keywords && pub.keywords.some(k => k.toLowerCase().includes(searchTerm.toLowerCase())));
@@ -180,9 +189,11 @@ export default function ResourcesPage() {
                         <span>Authors: {pub.authors.join(', ')}</span>
                       </p>
 
-                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed pt-1">
-                        {pub.abstract}
-                      </p>
+                      {pub.abstract && (
+                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed pt-1">
+                          {pub.abstract}
+                        </p>
+                      )}
 
                       {/* Keywords */}
                       {pub.keywords && pub.keywords.length > 0 && (
@@ -202,7 +213,8 @@ export default function ResourcesPage() {
                     {/* Download / Action Panel */}
                     <div className="md:w-60 flex-shrink-0 flex flex-col justify-center items-start md:items-end border-t md:border-t-0 md:border-l border-slate-100 pt-4 md:pt-0 md:pl-6 space-y-3">
                       <div className="text-xs text-slate-500">
-                        Format: <span className="font-semibold text-slate-800">{pub.fileFormat || 'PDF'}</span>
+                        {pub.type === 'Resource' ? 'Source:' : 'Format:'}{' '}
+                        <span className="font-semibold text-slate-800">{pub.fileFormat || 'PDF'}</span>
                         {pub.fileSize && <span> ({pub.fileSize})</span>}
                       </div>
 
@@ -225,7 +237,7 @@ export default function ResourcesPage() {
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800"
                         >
-                          <span>External Repository</span>
+                          <span>{pub.type === 'Resource' ? 'View original source record' : 'External Repository'}</span>
                           <ExternalLink className="w-3.5 h-3.5" />
                         </a>
                       )}
@@ -259,4 +271,3 @@ export default function ResourcesPage() {
     </div>
   );
 }
-
